@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>복이의 직장인 자산 점검표 | PIG말리온</title>
+<meta name="description" content="5분이면 내 돈이 어디 있는지 한눈에 보여요. 복이의 직장인 자산 점검표 — PIG말리온">
+<meta property="og:title" content="복이의 직장인 자산 점검표 | PIG말리온">
+<meta property="og:description" content="5분이면 내 돈이 어디 있는지 한눈에 보여요">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: #080e25; min-height: 100vh; padding: 24px 16px; }
+  .wrap { background: #0f1535; color: #ffffff; padding: 32px 28px; max-width: 640px; margin: 0 auto; border-radius: 16px; }
+  .header { text-align: center; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid #FFD700; }
+  .header .sub { color: #FFD700; font-size: 12px; font-weight: 700; letter-spacing: 2px; margin-bottom: 8px; }
+  .header h1 { font-size: 24px; font-weight: 700; color: #FFD700; margin-bottom: 6px; }
+  .header .desc { font-size: 13px; color: #aab0cc; line-height: 1.6; }
+  .section { background: #1a2147; border-radius: 12px; padding: 20px; margin-bottom: 16px; border: 1px solid #2a3160; }
+  .section-title { font-size: 14px; font-weight: 700; color: #FFD700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .section-title span { background: #FFD700; color: #0f1535; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .row label { font-size: 13px; color: #ccd0e0; min-width: 150px; line-height: 1.4; }
+  .row input[type=number] { background: #0f1535; border: 1px solid #3a4170; border-radius: 8px; color: #ffffff; font-size: 14px; padding: 8px 12px; width: 130px; text-align: right; outline: none; }
+  .row input[type=number]:focus { border-color: #FFD700; }
+  .row .unit { font-size: 13px; color: #aab0cc; }
+  .result-box { background: #0f1535; border: 1px solid #FFD700; border-radius: 10px; padding: 14px 16px; margin-top: 14px; }
+  .result-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .result-row:last-child { margin-bottom: 0; }
+  .result-label { font-size: 13px; color: #aab0cc; }
+  .result-value { font-size: 15px; font-weight: 700; color: #FFD700; }
+  .result-value.danger { color: #ff6b6b; }
+  .result-value.safe { color: #5dcaa5; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-top: 10px; }
+  .badge.ok { background: #0f4a35; color: #5dcaa5; border: 1px solid #5dcaa5; }
+  .badge.warn { background: #4a1515; color: #ff6b6b; border: 1px solid #ff6b6b; }
+  .asset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 480px) { .asset-grid { grid-template-columns: 1fr; } }
+  .asset-item { background: #0f1535; border-radius: 8px; padding: 10px 12px; border: 1px solid #2a3160; }
+  .asset-item label { font-size: 12px; color: #aab0cc; display: block; margin-bottom: 6px; }
+  .asset-item input { background: transparent; border: none; border-bottom: 1px solid #3a4170; color: #ffffff; font-size: 14px; font-weight: 700; width: 100%; outline: none; padding: 2px 0; text-align: right; }
+  .asset-item input:focus { border-bottom-color: #FFD700; }
+  .asset-item .unit { font-size: 11px; color: #aab0cc; text-align: right; margin-top: 2px; }
+  .net-asset-box { background: #FFD700; border-radius: 10px; padding: 14px 16px; margin-top: 12px; text-align: center; }
+  .net-asset-box .label { font-size: 12px; color: #0f1535; font-weight: 700; margin-bottom: 4px; }
+  .net-asset-box .value { font-size: 24px; font-weight: 700; color: #0f1535; }
+  .ratio-wrap { margin-top: 14px; }
+  .ratio-row { margin-bottom: 12px; }
+  .ratio-top { display: flex; justify-content: space-between; font-size: 12px; color: #aab0cc; margin-bottom: 4px; }
+  .ratio-top .val { color: #FFD700; font-weight: 700; }
+  .ratio-bar-bg { background: #0f1535; border-radius: 20px; height: 8px; overflow: hidden; }
+  .ratio-bar { height: 100%; border-radius: 20px; transition: width 0.3s; }
+  .checklist { display: flex; flex-direction: column; gap: 10px; }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; padding: 10px 12px; border-radius: 8px; border: 1px solid #2a3160; transition: border-color 0.2s; }
+  .check-item:hover { border-color: #FFD700; }
+  .check-item.checked { border-color: #5dcaa5; background: #0a2a1e; }
+  .check-box { width: 20px; height: 20px; border: 2px solid #3a4170; border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .check-item.checked .check-box { background: #5dcaa5; border-color: #5dcaa5; }
+  .check-mark { color: #0f1535; font-size: 13px; font-weight: 700; display: none; }
+  .check-item.checked .check-mark { display: block; }
+  .check-text { font-size: 13px; color: #ccd0e0; line-height: 1.5; }
+  .check-item.checked .check-text { color: #5dcaa5; }
+  .progress-wrap { margin-top: 14px; background: #0f1535; border-radius: 10px; padding: 12px 14px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: #aab0cc; margin-bottom: 8px; }
+  .progress-bg { background: #2a3160; border-radius: 20px; height: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 20px; background: #5dcaa5; transition: width 0.3s; }
+  .cta-box { background: #1a2147; border: 1px solid #FFD700; border-radius: 12px; padding: 20px; margin-bottom: 16px; text-align: center; }
+  .cta-box .cta-title { color: #FFD700; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .cta-box .cta-desc { color: #aab0cc; font-size: 13px; line-height: 1.6; margin-bottom: 16px; }
+  .cta-btn { display: inline-block; background: #FFD700; color: #0f1535; font-size: 14px; font-weight: 700; padding: 12px 28px; border-radius: 30px; text-decoration: none; transition: opacity 0.2s; }
+  .cta-btn:hover { opacity: 0.85; }
+  .footer { text-align: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid #2a3160; }
+  .footer .pig { font-size: 32px; margin-bottom: 8px; }
+  .footer .tagline { font-size: 13px; color: #FFD700; font-weight: 700; margin-bottom: 4px; }
+  .footer .sub-tagline { font-size: 12px; color: #aab0cc; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="sub">PIG말리온 X 복이</div>
+    <h1>직장인 자산 점검표</h1>
+    <div class="desc">5분이면 내 돈이 어디 있는지 한눈에 보여요<br>운칠지삼 — 준비된 사람한테 운이 와요</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span>1</span> 현금 방패 계산기</div>
+    <div class="row">
+      <label>월 생활비</label>
+      <input type="number" id="monthly" placeholder="200" min="0" step="10">
+      <span class="unit">만원</span>
+    </div>
+    <div class="row">
+      <label>현재 현금 보유액</label>
+      <input type="number" id="cash" placeholder="0" min="0" step="10">
+      <span class="unit">만원</span>
+    </div>
+    <div class="result-box">
+      <div class="result-row">
+        <span class="result-label">필요한 현금 방패 (3개월치)</span>
+        <span class="result-value" id="need-cash">— 만원</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">현재 상태</span>
+        <span class="result-value" id="cash-gap">금액을 입력해주세요</span>
+      </div>
+      <div id="cash-badge"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span>2</span> 내 자산 현황</div>
+    <div class="asset-grid">
+      <div class="asset-item">
+        <label>예금 · 적금</label>
+        <input type="number" id="a1" placeholder="0" min="0">
+        <div class="unit">만원</div>
+      </div>
+      <div class="asset-item">
+        <label>주식 · ETF</label>
+        <input type="number" id="a2" placeholder="0" min="0">
+        <div class="unit">만원</div>
+      </div>
+      <div class="asset-item">
+        <label>연금 (IRP · 퇴직)</label>
+        <input type="number" id="a3" placeholder="0" min="0">
+        <div class="unit">만원</div>
+      </div>
+      <div class="asset-item">
+        <label>부동산</label>
+        <input type="number" id="a4" placeholder="0" min="0">
+        <div class="unit">만원</div>
+      </div>
+      <div class="asset-item">
+        <label>기타 자산</label>
+        <input type="number" id="a5" placeholder="0" min="0">
+        <div class="unit">만원</div>
+      </div>
+      <div class="asset-item">
+        <label>대출 · 부채 전체</label>
+        <input type="number" id="d1" placeholder="0" min="0">
+        <div class="unit">만원 (부채)</div>
+      </div>
+    </div>
+    <div class="net-asset-box">
+      <div class="label">순자산 (자산 합계 - 부채)</div>
+      <div class="value" id="net-asset">0 만원</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span>3</span> 월급 투자 비율 체크</div>
+    <div class="row">
+      <label>월 수입</label>
+      <input type="number" id="income" placeholder="300" min="0" step="10">
+      <span class="unit">만원</span>
+    </div>
+    <div class="ratio-wrap">
+      <div class="ratio-row">
+        <div class="ratio-top"><span>고정지출 30%</span><span class="val" id="r1-val">—</span></div>
+        <div class="ratio-bar-bg"><div class="ratio-bar" style="width:30%;background:#ff6b6b;"></div></div>
+      </div>
+      <div class="ratio-row">
+        <div class="ratio-top"><span>생활비 30%</span><span class="val" id="r2-val">—</span></div>
+        <div class="ratio-bar-bg"><div class="ratio-bar" style="width:30%;background:#FFD700;"></div></div>
+      </div>
+      <div class="ratio-row">
+        <div class="ratio-top"><span>방패 채우기 10%</span><span class="val" id="r3-val">—</span></div>
+        <div class="ratio-bar-bg"><div class="ratio-bar" style="width:10%;background:#5dcaa5;"></div></div>
+      </div>
+      <div class="ratio-row">
+        <div class="ratio-top"><span>투자 ETF 20%</span><span class="val" id="r4-val">—</span></div>
+        <div class="ratio-bar-bg"><div class="ratio-bar" style="width:20%;background:#7f77dd;"></div></div>
+      </div>
+      <div class="ratio-row">
+        <div class="ratio-top"><span>여유자금 10%</span><span class="val" id="r5-val">—</span></div>
+        <div class="ratio-bar-bg"><div class="ratio-bar" style="width:10%;background:#aab0cc;"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span>4</span> 오늘 당장 할 일</div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggle(this)">
+        <div class="check-box"><span class="check-mark">✓</span></div>
+        <div class="check-text">현금 3개월치 목표 금액을 확인했다</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="check-box"><span class="check-mark">✓</span></div>
+        <div class="check-text">내 순자산을 처음으로 계산해봤다</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="check-box"><span class="check-mark">✓</span></div>
+        <div class="check-text">월급 배분 비율을 정해봤다</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="check-box"><span class="check-mark">✓</span></div>
+        <div class="check-text">투자 계좌가 있다 (없으면 오늘 만들기)</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="check-box"><span class="check-mark">✓</span></div>
+        <div class="check-text">PIG말리온 유튜브 구독했다</div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>오늘의 준비도</span>
+        <span id="progress-text">0 / 5</span>
+      </div>
+      <div class="progress-bg">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-box">
+    <div class="cta-title">복이한테 더 물어보고 싶어요 🐷</div>
+    <div class="cta-desc">유튜브 구독하면 다음 팁 놓치지 않아요<br>복이가 매주 새로운 재테크 팁 들고 올게요 🐷</div>
+    <a href="유튜브채널링크" class="cta-btn">PIG말리온 유튜브 구독하기</a>
+  </div>
+
+  <div class="footer">
+    <div class="pig">🐷</div>
+    <div class="tagline">운칠지삼 — 준비된 사람한테 운이 와요</div>
+    <div class="sub-tagline">PIG말리온 유튜브 · 매주 새로운 재테크 팁</div>
+  </div>
+
+</div>
+<script>
+function toggle(el) {
+  el.classList.toggle('checked');
+  updateProgress();
+}
+function updateProgress() {
+  var total = document.querySelectorAll('.check-item').length;
+  var checked = document.querySelectorAll('.check-item.checked').length;
+  document.getElementById('progress-text').textContent = checked + ' / ' + total;
+  document.getElementById('progress-fill').style.width = Math.round((checked / total) * 100) + '%';
+}
+function calc() {
+  var monthly = parseFloat(document.getElementById('monthly').value) || 0;
+  var cash = parseFloat(document.getElementById('cash').value) || 0;
+  var need = monthly * 3;
+  document.getElementById('need-cash').textContent = need > 0 ? need.toLocaleString() + ' 만원' : '— 만원';
+  var gapEl = document.getElementById('cash-gap');
+  var badgeEl = document.getElementById('cash-badge');
+  if (monthly > 0) {
+    var gap = cash - need;
+    if (gap >= 0) {
+      gapEl.textContent = '+' + gap.toLocaleString() + ' 만원 여유';
+      gapEl.className = 'result-value safe';
+      badgeEl.innerHTML = '<span class="badge ok">방패 완성! 다음 단계로</span>';
+    } else {
+      gapEl.textContent = Math.abs(gap).toLocaleString() + ' 만원 부족';
+      gapEl.className = 'result-value danger';
+      badgeEl.innerHTML = '<span class="badge warn">이번 달부터 여기서 시작</span>';
+    }
+  }
+  var a1 = parseFloat(document.getElementById('a1').value) || 0;
+  var a2 = parseFloat(document.getElementById('a2').value) || 0;
+  var a3 = parseFloat(document.getElementById('a3').value) || 0;
+  var a4 = parseFloat(document.getElementById('a4').value) || 0;
+  var a5 = parseFloat(document.getElementById('a5').value) || 0;
+  var d1 = parseFloat(document.getElementById('d1').value) || 0;
+  var net = (a1 + a2 + a3 + a4 + a5) - d1;
+  document.getElementById('net-asset').textContent = net.toLocaleString() + ' 만원';
+  var income = parseFloat(document.getElementById('income').value) || 0;
+  if (income > 0) {
+    document.getElementById('r1-val').textContent = Math.round(income * 0.3).toLocaleString() + '만원';
+    document.getElementById('r2-val').textContent = Math.round(income * 0.3).toLocaleString() + '만원';
+    document.getElementById('r3-val').textContent = Math.round(income * 0.1).toLocaleString() + '만원';
+    document.getElementById('r4-val').textContent = Math.round(income * 0.2).toLocaleString() + '만원';
+    document.getElementById('r5-val').textContent = Math.round(income * 0.1).toLocaleString() + '만원';
+  }
+}
+document.querySelectorAll('input[type=number]').forEach(function(el) {
+  el.addEventListener('input', calc);
+});
+</script>
+</body>
+</html>
